@@ -1,0 +1,40 @@
+name: 'RustChain Mining Status Badge'
+description: 'Automatically verify and display your RustChain Proof-of-Antiquity mining status.'
+author: 'AdnanMehr8'
+inputs:
+  miner_id:
+    description: 'The RustChain Miner ID to track'
+    required: true
+  style:
+    description: 'Shields.io badge style (flat, flat-square, plastic, for-the-badge, social)'
+    required: false
+    default: 'flat-square'
+runs:
+  using: 'composite'
+  steps:
+    - name: Verify Badge Endpoint
+      shell: bash
+      run: |
+        echo "Checking mining status for miner: ${{ inputs.miner_id }}"
+        RESPONSE=$(curl -s --fail --max-time 10 "https://rustchain.org/api/badge/${{ inputs.miner_id }}" || echo '{"error": "unreachable"}')
+        SCHEMA=$(echo "$RESPONSE" | jq -r '.schemaVersion // empty' 2>/dev/null)
+        if [ "$SCHEMA" = "1" ]; then
+          echo "✅ Badge endpoint healthy"
+          echo "Status: $(echo "$RESPONSE" | jq -r .message)"
+        else
+          echo "⚠️ Warning: Badge endpoint returned unexpected response (is the miner ID correct?)"
+          echo "Response: $RESPONSE"
+        fi
+    - name: Ensure Badge in README
+      shell: bash
+      run: |
+        BADGE_URL="![Mining Status](https://img.shields.io/endpoint?url=https://rustchain.org/api/badge/${{ inputs.miner_id }}&style=${{ inputs.style }})"
+        if ! grep -q "img.shields.io/endpoint.*api/badge/${{ inputs.miner_id }}" README.md 2>/dev/null; then
+          echo -e "\n## Mining Status\n\n$BADGE_URL\n" >> README.md
+          echo "Badge added to README.md"
+        else
+          echo "Badge already present in README.md"
+        fi
+branding:
+  icon: 'cpu'
+  color: 'orange'

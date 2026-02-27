@@ -1,26 +1,42 @@
-# RustChain Mining Status Badge Action
+# RustChain Mining Status Action
 
-This GitHub Action allows RustChain miners to automatically display their real-time mining status (Active/Idle/Inactive) and antiquity multiplier on their GitHub profiles or repository READMEs.
+This GitHub Action monitors the mining status of a RustChain miner and provides a dynamic [shields.io](https://shields.io) badge URL.
 
 ## Usage
 
-Add the following to your workflow:
+### Simple Status Check
 
 ```yaml
 steps:
-  - uses: actions/checkout@v4
-  - name: Update Mining Badge
+  - name: Check RustChain Status
     uses: AdnanMehr8/rustchain-mining-badge-action@v1
     with:
-      miner_id: 'your-miner-id'
+      miner_id: 'YOUR_MINER_ID'
+```
+
+### Display Badge in README
+
+Add this to your repository's README:
+
+```markdown
+![Mining Status](https://img.shields.io/endpoint?url=https://rustchain.org/api/badge/YOUR_MINER_ID)
 ```
 
 ## Inputs
 
-| Input | Description | Required | Default |
-|-------|-------------|----------|---------|
-| `miner_id` | Your RustChain Miner ID | Yes | N/A |
-| `style` | Shields.io style | No | `flat-square` |
+| Name | Description | Required | Default |
+|------|-------------|----------|---------|
+| `miner_id` | Your RustChain Miner ID (wallet address) | **Yes** | - |
+| `node_url` | The RustChain node URL | No | `https://rustchain.org` |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| `status` | Mining status (`Active`, `Idle`, `Inactive`) |
+| `multiplier` | Antiquity multiplier for vintage hardware |
+| `badge_url` | The full shields.io endpoint URL |
 
 ## License
+
 MIT
